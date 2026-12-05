@@ -1,6 +1,7 @@
 using Cloudstrap.Core;
 using Cloudstrap.Demo.Api.Data;
 using Cloudstrap.Extensions;
+using Cloudstrap.Hangfire;
 using Cloudstrap.Messaging;
 using Cloudstrap.Messaging.AzureBlob;
 using Cloudstrap.Observability;
@@ -50,6 +51,17 @@ builder.AddCloudstrapMessaging()
     // the Worker lands on the same container by convention ({SystemName}-claimcheck).
     .UseAzureBlobClaimCheck();
 
+// The Hangfire dashboard host behind the Bff (deliverable #18 demo): a storage-only host (RunServer = false — it
+// never dequeues) on the Worker's Hangfire storage (DefaultConnection, CloudstrapDemo, Hangfire's default 'HangFire'
+// schema). The Bff forwards /hangfire/** here with its demo-bff machine token, so this host checks no role (the Bff
+// does) but admits only that application: Cloudstrap:Hangfire:Dashboard:AuthorizationPolicy names the policy below,
+// and a token of another application for the same audience (demo-machine) is refused. Dashboard:ReadOnly is true:
+// actions cannot work through a proxy (the antiforgery cookie never crosses it).
+builder.AddCloudstrapHangfire(hangfire => hangfire.RunServer = false);
+builder.Services.AddAuthorization(authorization => authorization.AddPolicy(
+    "demo-bff-only",
+    policy => policy.RequireAuthenticatedUser().RequireClaim("client_id", "demo-bff")));
+
 builder.Services.AddHealthChecks()
     .AddCheck(
         "self",
@@ -65,7 +77,9 @@ if (app.Environment.IsDevelopment())
     DemoDbContext.EnsureCreated(app.Services);
 }
 
-// The hardened pipeline with no hooks — a pure JSON API host: no static files, no SPA fallback.
-app.UseCloudstrapWebApi();
+// The hardened pipeline — a pure JSON API host: no static files, no SPA fallback. Its one hook maps the Hangfire
+// dashboard (#18) inside the pipeline, after authentication and authorization.
+app.UseCloudstrapWebApi(pipeline =>
+    pipeline.ConfigureEndpoints = endpoints => endpoints.MapCloudstrapHangfireDashboard());
 
 await app.RunAsync();

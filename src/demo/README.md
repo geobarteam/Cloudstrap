@@ -22,6 +22,7 @@ calls with `PackageReference Cloudstrap.*` instead — nothing else changes.
                │                             │  · SelfApi  → itself   [machine token]     │
                │                             │  · UserApi  → the Api  [user token]        │
                ▼                             │  · /proxy/api/** → the Api [machine token] │
+                                             │  · /hangfire/**  → the Api [machine token] │
 ┌──────────────────────────────┐            └──────────────┬────────────────────────────┘
 │ BlazorServer                  │                           │ Authorization: Bearer (user / demo-bff)
 │ http://127.0.0.1:5340         │                           ▼
@@ -30,7 +31,8 @@ calls with `PackageReference Cloudstrap.*` instead — nothing else changes.
                                    token     │ pure JWT host — authenticated by DEFAULT   │
 ┌──────────────────────────────┐            │  · GET api/v1/downstream/whoami            │
 │ Mvc  http://127.0.0.1:5320    │            │  · GET api/v1/downstream/inbound           │
-│                               │            │  · /healthz anonymous (probe carve-out)    │
+│                               │            │  · /hangfire read-only, demo-bff only      │
+│  · /healthz anonymous (probe carve-out)    │
 │ two-call MVC consumer example │            └───────────────────────────────────────────┘
 │ (anonymous by design)         │
 └──────────────────────────────┘
@@ -150,7 +152,9 @@ Harness behavior (`E2eFixture` / `Infrastructure/`):
 - **Hangfire topology (#16):** the Worker demo is the processing host and the BlazorServer demo the
   storage-only dashboard host, both on the `HangFire` schema in `CloudstrapDemo`. Every E2E fixture
   that boots a Worker starts a processing host with the same task set, which is safe because
-  scheduling is idempotent.
+  scheduling is idempotent. Since #18 the Api demo is a second storage-only dashboard host on the same
+  storage, read-only and reached through the Bff: `/hangfire/**` on the Bff is forwarded to it with the
+  `demo-bff` machine token, for a signed-in `tester` only.
 - Captures each launched host's stdout/stderr (`E2eFixture.CapturedSutOutput` for the Bff) so
   tests can assert on console telemetry (OpenTelemetry Console exporter output).
 - Observability modes are deliberately varied so every mode runs somewhere: the Bff boots in

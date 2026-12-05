@@ -3,6 +3,7 @@ using Cloudstrap.Authentication.OpenIdConnect;
 using Cloudstrap.Core;
 using Cloudstrap.Demo.BlazorWasm.Bff.Services;
 using Cloudstrap.Extensions;
+using Cloudstrap.Hangfire.Proxy;
 using Cloudstrap.Observability;
 using Cloudstrap.Observability.AzureMonitor;
 using Cloudstrap.Proxy;
@@ -90,6 +91,13 @@ builder.Services.AddCloudstrapHttpServiceClient<IUserApiClient, UserApiClient>("
 // carries the Bff's own machine token from AddCloudstrapClientCredentials above — the Api sees the
 // application, never the browser's session.
 builder.AddCloudstrapProxy();
+
+// The Hangfire dashboard through the proxy (deliverable #18 demo): /hangfire/** is forwarded to the Api demo host,
+// a read-only, storage-only dashboard host on the Worker's Hangfire storage. Only a signed-in user in
+// Cloudstrap:Hangfire:Proxy:RequiredRole ('tester', the seeded demo user's role) gets through; the Api sees the
+// Bff's demo-bff machine token, never the browser's session. One call: the route, its Client cluster and its
+// policy; MapCloudstrapProxy below maps it.
+builder.AddCloudstrapHangfireDashboardProxy();
 builder.Services.AddHealthChecks()
     .AddCheck(
         "self",

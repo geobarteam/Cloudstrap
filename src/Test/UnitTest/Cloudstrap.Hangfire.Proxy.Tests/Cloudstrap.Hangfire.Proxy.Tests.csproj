@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The front door under test: the package, with Cloudstrap.Proxy beneath it -->
+    <ProjectReference Include="..\..\..\Cloudstrap.Hangfire.Proxy\Cloudstrap.Hangfire.Proxy.csproj" />
+    <!-- The dashboard host side: a real Hangfire dashboard on the suite's SQL Server catalog -->
+    <ProjectReference Include="..\..\..\Cloudstrap.Hangfire\Cloudstrap.Hangfire.csproj" />
+    <ProjectReference Include="..\..\TestInfrastructure\Cloudstrap.TestInfrastructure\Cloudstrap.TestInfrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The front door runs on an in-process TestServer; the dashboard host on loopback Kestrel -->
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+  </ItemGroup>
+
+</Project>
