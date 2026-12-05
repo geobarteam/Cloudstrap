@@ -210,5 +210,38 @@ namespace Cloudstrap.Hangfire.Proxy.Tests
                 Assert.That(_dashboardHost.Requests, Has.Count.EqualTo(expectedForwarded));
             });
         }
+
+        /// <summary>
+        /// AC-HP4: with a consumer policy named, the package's own <c>Cloudstrap.HangfireDashboard</c> policy is not
+        /// registered at all, so nothing can reach it; without one it is.
+        /// </summary>
+        /// <param name="policyName">The configured consumer policy; <see langword="null"/> leaves it unset.</param>
+        /// <param name="expectedRegistered">Whether the built-in policy must exist.</param>
+        [TestCase("custom", false, TestName = "BuiltInPolicy_ConsumerPolicySet_IsNotRegistered")]
+        [TestCase(null, true, TestName = "BuiltInPolicy_NoConsumerPolicy_IsRegistered")]
+        public async Task BuiltInPolicy_Registration_FollowsTheConsumerPolicy(string? policyName, bool expectedRegistered)
+        {
+            // Arrange
+            Dictionary<string, string?> settings = new();
+            if (policyName is not null)
+            {
+                settings["Cloudstrap:Hangfire:Proxy:AuthorizationPolicy"] = policyName;
+            }
+
+            await using FrontDoor frontDoor = await FrontDoor.StartAsync(
+                FrontDoorScheme.Bearer,
+                _dashboardHost.Address,
+                settings: settings,
+                arrange: builder => builder.Services.AddAuthorizationBuilder()
+                    .AddPolicy("custom", policy => policy.RequireAuthenticatedUser()));
+
+            // Act
+            Microsoft.AspNetCore.Authorization.AuthorizationPolicy? builtIn = await frontDoor.App.Services
+                .GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider>()
+                .GetPolicyAsync(_reservedId);
+
+            // Assert
+            Assert.That(builtIn is not null, Is.EqualTo(expectedRegistered));
+        }
     }
 }
