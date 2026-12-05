@@ -92,6 +92,7 @@ Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-
 ### 24. Localization setup
 - **Goal**: one-call culture-negotiation defaults and a supported-cultures config section over stock ASP.NET Core localization.
 - **Source**: none — `Nihdi.AspNetCore.Localization` is internal; this is a thin new implementation. `Cloudstrap.Extensions` must not depend on it. The BlazorWasm culture-persistence helpers not ported with #13 may land here if call-site evidence justifies them.
+- **State**: spec `_specs/24-Localization/spec.md` written as a **Draft** on 2026-12-05 (unattended job `01M932DMMX5VX5HF5ND0W76VXG`: investigation of the reference repository + spec + one critic pass, no interview; written on the job branch, the spec branch `feature/localization` is created at approval). Open: the owner's answers to Q-1…Q-11 (Q-1…Q-4 security-relevant), then approval. The internal package's source is not in the reference repository (Q-10); nothing was built or run in that job.
 
 ### 26. Test identity provider package (deferred)
 - **Goal**: a consumer tests their own app's Cloudstrap auth wiring against a hermetic in-process OpenID Connect server from one test-audience package.
