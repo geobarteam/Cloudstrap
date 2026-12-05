@@ -80,6 +80,24 @@ namespace Cloudstrap.Hangfire.Tests
             });
         }
 
+        /// <summary>
+        /// AC-HP6 (dashboard-host half, BR-7): <c>Dashboard:PrefixPath</c> becomes Hangfire's <c>PrefixPath</c>; with
+        /// none set, Hangfire's default (no prefix) stays.
+        /// </summary>
+        /// <param name="prefixPath">The configured value.</param>
+        /// <param name="expected">The composed <c>PrefixPath</c>.</param>
+        [TestCase("/ops", "/ops")]
+        [TestCase(null, "")]
+        [TestCase("  ", "")]
+        public void Composer_PrefixPath_FollowsConfiguration(string? prefixPath, string expected)
+        {
+            // Act
+            DashboardOptions options = DashboardOptionsComposer.Create(readOnly: false, configure: null, prefixPath);
+
+            // Assert
+            Assert.That(options.PrefixPath, Is.EqualTo(expected));
+        }
+
         [Test]
         public void Composer_NeverSetsIgnoreAntiforgeryToken()
         {

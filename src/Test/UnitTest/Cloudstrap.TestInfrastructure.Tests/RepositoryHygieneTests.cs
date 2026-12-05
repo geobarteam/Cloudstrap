@@ -17,7 +17,7 @@ namespace Cloudstrap.TestInfrastructure.Tests
     {
         private const string _libraryName = "Cloudstrap.TestInfrastructure";
 
-        private static readonly string[] _suiteCatalogs = ["CloudstrapMessagingTests", "CloudstrapClaimCheckTests", "CloudstrapHangfireTests"];
+        private static readonly string[] _suiteCatalogs = ["CloudstrapMessagingTests", "CloudstrapClaimCheckTests", "CloudstrapHangfireTests", "CloudstrapHangfireProxyTests"];
         private static readonly string[] _demoDatabaseFile = ["DemoDatabase.cs"];
 
         private static readonly Lazy<string> _repoRoot = new(FindRepoRoot);

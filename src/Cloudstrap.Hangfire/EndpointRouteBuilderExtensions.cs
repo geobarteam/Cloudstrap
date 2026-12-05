@@ -40,8 +40,9 @@ namespace Cloudstrap.Hangfire
         /// </para>
         /// <para>
         /// Dashboard actions (trigger, delete, requeue) are protected with the host's antiforgery tokens; on a host
-        /// whose antiforgery cookie is secure-only, serve the dashboard over HTTPS. Proxy path prefixes
-        /// (<c>X-Forwarded-Prefix</c>) are not handled here.
+        /// whose antiforgery cookie is secure-only, serve the dashboard over HTTPS. Behind a front door with a path
+        /// base, set <c>Dashboard:PrefixPath</c> to that path base so the dashboard's links stay on the front door;
+        /// <c>X-Forwarded-Prefix</c> is not trusted.
         /// </para>
         /// </remarks>
         public static IEndpointConventionBuilder MapCloudstrapHangfireDashboard(
@@ -65,7 +66,7 @@ namespace Cloudstrap.Hangfire
             }
 
             HangfireDashboardOptions dashboard = services.GetRequiredService<IOptions<HangfireOptions>>().Value.Dashboard;
-            DashboardOptions options = DashboardOptionsComposer.Create(dashboard.ReadOnly, configure);
+            DashboardOptions options = DashboardOptionsComposer.Create(dashboard.ReadOnly, configure, dashboard.PrefixPath);
 
             IEndpointConventionBuilder mapped = endpoints.MapHangfireDashboard(dashboard.Path, options);
             if (!string.IsNullOrWhiteSpace(dashboard.AuthorizationPolicy))
