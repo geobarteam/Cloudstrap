@@ -36,7 +36,7 @@ Their specs `_specs/<N>-<Deliverable>.md` are history: written before the spec-d
 |---|---|---|---|---|
 | 17 | YARP trusted-subsystem proxy | Cloudstrap.Proxy | 4 ✅ (uses the #9/#10 token seams) | 📝 |
 | 18 | Hangfire dashboard proxy | Cloudstrap.Hangfire.Proxy | 16 ✅, 17 | 📝 |
-| 19 | Dashboard backend | Cloudstrap.Dashboard.Contracts + Cloudstrap.Dashboard.Api | 1 ✅, 14 ✅ | ⬜ |
+| 19 | Dashboard backend | Cloudstrap.Dashboard.Contracts + Cloudstrap.Dashboard.Api | 1 ✅, 14 ✅ | 📝 |
 | 20 | Dashboard UI (MudBlazor) | Cloudstrap.Dashboard.Components.Shared + .Components + .Components.BlazorWasm | 11 ✅, 13 ✅, 19 | ⬜ |
 | 21 | Cookie consent | Cloudstrap.CookieConsent | 0 ✅ | ⬜ |
 | 22 | Analytics abstraction + Matomo | Cloudstrap.Analytics + Cloudstrap.Analytics.Matomo | 21 | ⬜ |
@@ -70,7 +70,7 @@ Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-
 - **Source**: `Nihdi.Core.Configuration.Dashboard\Dashboard.Contracts\` + `Dashboard.Api\` (`Azure.Messaging.ServiceBus`, `Scrutor`).
 - **Decisions already taken**: dashboard settings (old Core `Settings\Dashboard\`) live here, so `Cloudstrap.Core` stays a leaf; decryption deleted; messaging integration re-targeted from NServiceBus to Wolverine / the ASB SDK; functional primitives from LanguageExt.Core.
 - **Risks**: ⚠️ largest product-layer surface; claims viewer touches auth data.
-- **State**: spec `_specs/19-DashboardBackend/spec.md` written as a **Draft** on 2026-12-05 (unattended job `01M932D1S1GGCPJWX0KX1091E0`: investigation of the source + spec + one critic pass, no interview). Continued the same day by job `01M933DKDE298BX87FW2XF1WB7`: the open read-only checks done (source handlers and tests, Wolverine's error-queue metadata, the SDK's batch delete), Q-1…Q-12 decided — the recommended answer on each, relayed from the owner's assistant on the owner's instruction of 2026-12-05 —, a second critic pass worked in, and a section "Findings about the source library" for upstream. Still a **Draft**. Open: Q-13 (the form of the retry-destination value) and Q-14 (cross-site requests to purge and retry), then approval; the spec branch `feature/dashboard-backend` is still to be created from `dev` (the jobs could not switch branches). The table row's status stays ⬜ until the owner takes the Draft up.
+- **State**: spec approved 2026-12-05, build after #18. Spec `_specs/19-DashboardBackend/spec.md`; history: written 2026-12-05 (job `01M932D1S1GGCPJWX0KX1091E0`), continued by job `01M933DKDE298BX87FW2XF1WB7` (source and Wolverine/SDK checks, Q-1…Q-12 decided, second critic pass, "Findings about the source library" for upstream); Q-13 and Q-14 decided the same day. The spec branch `feature/dashboard-backend` is still to be created from `dev` (the jobs could not switch branches).
 
 ### 20. Dashboard UI (MudBlazor)
 - **Goal**: dashboard Blazor components for Server and WASM hosts on plain MudBlazor.
