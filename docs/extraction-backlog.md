@@ -38,7 +38,7 @@ Their specs `_specs/<N>-<Deliverable>.md` are history: written before the spec-d
 | 18 | Hangfire dashboard proxy | Cloudstrap.Hangfire.Proxy | 16 ✅, 17 | 📝 |
 | 19 | Dashboard backend | Cloudstrap.Dashboard.Contracts + Cloudstrap.Dashboard.Api | 1 ✅, 14 ✅ | ⬜ |
 | 20 | Dashboard UI (MudBlazor) | Cloudstrap.Dashboard.Components.Shared + .Components + .Components.BlazorWasm | 11 ✅, 13 ✅, 19 | ⬜ |
-| 21 | Cookie consent | Cloudstrap.CookieConsent | 0 ✅ | ⬜ |
+| 21 | Cookie consent | Cloudstrap.CookieConsent | 0 ✅ | 📝 |
 | 22 | Analytics abstraction + Matomo | Cloudstrap.Analytics + Cloudstrap.Analytics.Matomo | 21 | ⬜ |
 | 23 | Google Analytics adapter | Cloudstrap.Analytics.GoogleAnalytics | 22 | ⬜ |
 | 24 | Localization setup | Cloudstrap.Localization | 1 ✅ | ⬜ |
@@ -81,6 +81,7 @@ Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-
 - **Goal**: a CSP-friendly cookie-consent UI (bundled orejime assets, no CDN) in one component.
 - **Source**: `Nihdi.Core.Configuration.CookieConsent\` (standalone Razor library).
 - **Risks**: ⚠️ bundled JS licence attribution (orejime — verify the current licence and NOTICE requirements).
+- **State**: spec `_specs/21-CookieConsent/spec.md` written as a **Draft** on 2026-12-05 (unattended job `01M932DGWXJTKE06PXBNA9FJ6D`: investigation of the source + spec + one critic pass, no interview; written on the job branch, the spec branch `feature/cookie-consent` is created at approval). Open: the owner's answers to Q-1…Q-9, then approval. The orejime licence could not be verified online in that job (Q-1: verified at pin time, before any code).
 
 ### 22. Analytics abstraction + Matomo
 - **Goal**: `IAnalyticsTracker`, consent-gated through CookieConsent, with the Matomo adapter; no tracking before consent, endpoint always required (no default instance URL).
