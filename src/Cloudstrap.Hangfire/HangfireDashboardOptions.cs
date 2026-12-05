@@ -38,5 +38,19 @@ namespace Cloudstrap.Hangfire
         {
             get; set;
         }
+
+        /// <summary>
+        /// Gets or sets the path base of the front door that serves this dashboard through a proxy: the links, assets
+        /// and polling URL the dashboard renders start with it, followed by <see cref="Path"/>. Static: no forwarded
+        /// header is trusted for it.
+        /// </summary>
+        /// <value>
+        /// The front door's path base, for example <c>/ops</c>, or <see langword="null"/> (the default) when the
+        /// dashboard is served without one.
+        /// </value>
+        public string? PrefixPath
+        {
+            get; set;
+        }
     }
 }

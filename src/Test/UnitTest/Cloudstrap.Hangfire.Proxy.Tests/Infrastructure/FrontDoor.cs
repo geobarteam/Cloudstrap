@@ -74,6 +74,7 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
         /// Whether the front door calls <c>AddCloudstrapProxy</c> and <c>MapCloudstrapProxy</c>; <see langword="false"/>
         /// leaves the package's call alone.
         /// </param>
+        /// <param name="pathBase">The front door's path base (<c>UsePathBase</c>), if any.</param>
         /// <returns>The running front door.</returns>
         public static async Task<FrontDoor> StartAsync(
             FrontDoorScheme scheme,
@@ -82,7 +83,8 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
             Action<HangfireDashboardProxyOptions>? configure = null,
             IDictionary<string, string?>? settings = null,
             Action<WebApplicationBuilder>? arrange = null,
-            bool addProxy = true)
+            bool addProxy = true,
+            string? pathBase = null)
         {
             ArgumentNullException.ThrowIfNull(destination);
 
@@ -118,6 +120,11 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
             builder.AddCloudstrapHangfireDashboardProxy(configure);
 
             WebApplication app = builder.Build();
+            if (pathBase is not null)
+            {
+                app.UsePathBase(pathBase);
+            }
+
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

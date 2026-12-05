@@ -201,6 +201,31 @@ namespace Cloudstrap.Hangfire.Tests
             });
         }
 
+        /// <summary>
+        /// AC-HP6 (BR-7, the dashboard host's half of #18): the README documents the proxied posture — read-only,
+        /// <c>Dashboard:PrefixPath</c> equal to the front door's path base, and a policy admitting only the front door's
+        /// <c>client_id</c> — and no longer calls the proxy package "planned".
+        /// </summary>
+        [Test]
+        public void PackageReadme_DocumentsTheProxiedDashboardHost()
+        {
+            // Arrange
+            string readmePath = Path.Combine(FindRepoRoot(), "src", "Cloudstrap.Hangfire", "README.md");
+
+            // Act
+            string readme = File.Exists(readmePath) ? File.ReadAllText(readmePath) : string.Empty;
+
+            // Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(readme, Does.Contain("Behind a proxy"));
+                Assert.That(readme, Does.Contain("Dashboard:PrefixPath"));
+                Assert.That(readme, Does.Contain("Dashboard:ReadOnly"));
+                Assert.That(readme, Does.Contain("client_id"));
+                Assert.That(readme, Does.Not.Contain("(planned)"));
+            });
+        }
+
         private static string FindRepoRoot()
         {
             DirectoryInfo? current = new(AppContext.BaseDirectory);

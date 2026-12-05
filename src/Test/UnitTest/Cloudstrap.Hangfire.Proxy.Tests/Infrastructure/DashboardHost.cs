@@ -52,8 +52,9 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
 
         /// <summary>Starts a dashboard host.</summary>
         /// <param name="readOnly">The value of <c>Cloudstrap:Hangfire:Dashboard:ReadOnly</c>.</param>
+        /// <param name="prefixPath">The value of <c>Cloudstrap:Hangfire:Dashboard:PrefixPath</c>, if any.</param>
         /// <returns>The running host.</returns>
-        public static async Task<DashboardHost> StartAsync(bool readOnly)
+        public static async Task<DashboardHost> StartAsync(bool readOnly, string? prefixPath = null)
         {
             WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
             builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -67,6 +68,7 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
                 ["Cloudstrap:Hangfire:Storage:SchemaName"] = TestDatabase.Schema,
                 ["Cloudstrap:Hangfire:Storage:PrepareSchema"] = "true",
                 ["Cloudstrap:Hangfire:Dashboard:ReadOnly"] = readOnly.ToString(CultureInfo.InvariantCulture),
+                ["Cloudstrap:Hangfire:Dashboard:PrefixPath"] = prefixPath,
             });
             builder.AddCloudstrapHangfire(hangfire => hangfire.RunServer = false);
             builder.Services.AddAuthentication(AppTokenAuthenticationHandler.SchemeName)

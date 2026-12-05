@@ -168,8 +168,35 @@ challenge: a cookie scheme redirects to login, a bearer scheme answers 401. A us
 requeue) are protected with the host's antiforgery tokens, and a secure-only antiforgery cookie is not issued over
 plain HTTP.
 
-Proxy path prefixes (`X-Forwarded-Prefix`) are not handled here. Serving the dashboard through a proxy host is the
-job of `Cloudstrap.Hangfire.Proxy` (planned).
+### Behind a proxy
+
+A front door (a BFF or an interactive web app) can serve this host's dashboard at its own URL with
+`Cloudstrap.Hangfire.Proxy`: the front door signs the operator in, checks the role and forwards with its own
+application token. The dashboard host is then a JWT API or worker sharing the Hangfire storage, configured so:
+
+| Setting | Value behind a proxy | Why |
+|---|---|---|
+| `RunServer` | `false`, unless the host also processes jobs | the dashboard host only reads the storage |
+| `Dashboard:RequiredRole` | unset | the front door checks the operator's role; the dashboard host sees the application |
+| `Dashboard:ReadOnly` | `true` | dashboard actions are not supported through the proxy: the forwarded request carries no antiforgery token |
+| `Dashboard:AuthorizationPolicy` | a policy admitting only the front door's `client_id` | any other application token for the same audience is refused (403) |
+| `Dashboard:PrefixPath` | the front door's path base, for example `/ops`; unset when it has none | the links, assets and polling URL the dashboard renders start with `/ops/hangfire` and stay on the front door |
+
+```csharp
+builder.Services.AddAuthorization(authorization => authorization.AddPolicy("HangfireFrontDoor",
+    policy => policy.RequireAuthenticatedUser().RequireClaim("client_id", "my-front-door")));
+```
+
+```json
+{ "Cloudstrap": { "Hangfire": { "Dashboard": {
+  "ReadOnly": true, "AuthorizationPolicy": "HangfireFrontDoor", "PrefixPath": "/ops"
+} } } }
+```
+
+`Dashboard:PrefixPath` is static configuration: no `X-Forwarded-Prefix` header is trusted for it. Hangfire's
+"Back to site" link is the dashboard's own `AppPath` (default `/`), which the prefix does not change: set it through
+the `configure` delegate of `MapCloudstrapHangfireDashboard` (for example `dashboard.AppPath = "/ops/"`, or `null`
+to hide it).
 
 ## Health check
 
