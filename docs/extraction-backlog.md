@@ -26,6 +26,7 @@ Status: ⬜ not started · 📝 spec in progress · ✅ done. The `#` is a stabl
 | 15 | Blob claim-check | Cloudstrap.Messaging.AzureBlob |
 | 16 | Hangfire scheduler | Cloudstrap.Hangfire |
 | 17 | YARP trusted-subsystem proxy | Cloudstrap.Proxy (on `main`; spec `_specs/17-TrustedSubsystemProxy/spec.md`) |
+| 18 | Hangfire dashboard proxy | Cloudstrap.Hangfire.Proxy (spec `_specs/18-HangfireDashboardProxy/spec.md`) |
 | 25 | WASM demo + E2E harness | not shipped (relocated by #27) |
 | 27 | Demo applications (`src/demo`) | not shipped |
 
@@ -35,7 +36,6 @@ Their specs `_specs/<N>-<Deliverable>.md` are history: written before the spec-d
 
 | # | Deliverable | Packages | Depends on | Status |
 |---|---|---|---|---|
-| 18 | Hangfire dashboard proxy | Cloudstrap.Hangfire.Proxy | 16 ✅, 17 ✅ | 📝 |
 | 19 | Dashboard backend | Cloudstrap.Dashboard.Contracts + Cloudstrap.Dashboard.Api | 1 ✅, 14 ✅ | ⬜ |
 | 20 | Dashboard UI (MudBlazor) | Cloudstrap.Dashboard.Components.Shared + .Components + .Components.BlazorWasm | 11 ✅, 13 ✅, 19 | ⬜ |
 | 21 | Cookie consent | Cloudstrap.CookieConsent | 0 ✅ | ⬜ |
@@ -54,7 +54,7 @@ Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-
 - **Goal**: a consumer exposes the Hangfire dashboard securely through a proxy host.
 - **Source**: `Nihdi.Core.Configuration.Hangfire.Proxy\` (references Hangfire + Proxy; relied on `InternalsVisibleTo` from Hangfire — #16 provides a public seam instead).
 - **Risks**: ⚠️ dashboard auth path.
-- **State**: spec approved 2026-12-05, build next (`_specs/18-HangfireDashboardProxy/spec.md`; Q-1…Q-7 answered (a) on 2026-12-02; #17 is on `main`).
+- **State**: done 2026-12-05 — shipped (`_specs/18-HangfireDashboardProxy/spec.md`, Slices 1–3 built, final review: feature gate green, `spec-reviewer` and `security-review` run; on the feature branch, reaches `main` when the owner merges).
 
 ### 19. Dashboard backend
 - **Goal**: a consumer mounts the ops-dashboard API: Azure Service Bus queue peek/purge/retry, diagnostics, claims viewer — without message decryption (dropped).
