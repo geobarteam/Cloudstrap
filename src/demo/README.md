@@ -32,9 +32,8 @@ calls with `PackageReference Cloudstrap.*` instead — nothing else changes.
 ┌──────────────────────────────┐            │  · GET api/v1/downstream/whoami            │
 │ Mvc  http://127.0.0.1:5320    │            │  · GET api/v1/downstream/inbound           │
 │                               │            │  · /hangfire read-only, demo-bff only      │
-│  · /healthz anonymous (probe carve-out)    │
-│ two-call MVC consumer example │            └───────────────────────────────────────────┘
-│ (anonymous by design)         │
+│ two-call MVC consumer example │            │  · /healthz anonymous (probe carve-out)    │
+│ (anonymous by design)         │            └───────────────────────────────────────────┘
 └──────────────────────────────┘
 ```
 
@@ -53,6 +52,7 @@ calls with `PackageReference Cloudstrap.*` instead — nothing else changes.
 | 5351 | Worker demo, second instance | `MessagingTests` |
 | 5352 | Worker demo, third instance | `ClaimCheckTests` |
 | 5353 | Worker demo, fourth instance | `HangfireTests` |
+| 5354 | Worker demo, fifth instance | `HangfireDashboardProxyTests` |
 | 10000 | Azurite blob emulator | E2E fixture (fixture-started) or `azurite-blob` |
 | 59999 | dead-port test | `ExtensionsTests` |
 
