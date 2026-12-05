@@ -2,6 +2,7 @@ namespace Cloudstrap.Hangfire.Proxy
 {
     using Cloudstrap.Proxy;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Configuration.Memory;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Options;
@@ -37,6 +38,7 @@ namespace Cloudstrap.Hangfire.Proxy
         /// </param>
         /// <returns>The same builder, for chaining.</returns>
         /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
+        /// <exception cref="InvalidOperationException">The method was already called on this host.</exception>
         /// <remarks>
         /// <para>
         /// Call it after <c>AddCloudstrapProxy</c>, which forwards the route, and with an application token seam
@@ -52,12 +54,30 @@ namespace Cloudstrap.Hangfire.Proxy
         /// (<c>Cloudstrap.TokenMode: Client</c>). The cluster's token request parameters, if any, are the proxy's key
         /// <c>Cloudstrap:Proxy:Clusters:Cloudstrap.HangfireDashboard:TokenRequestParameters</c>.
         /// </para>
+        /// <para>
+        /// <see cref="HangfireDashboardProxyOptions.AuthorizationPolicy"/> names a consumer policy that is used on the
+        /// route in place of the built-in one; <see cref="HangfireDashboardProxyOptions.RequiredRole"/> is then ignored.
+        /// </para>
+        /// <para>
+        /// Host startup fails, naming what to fix, when <c>Destination</c> is missing or relative, when <c>Path</c> is
+        /// not rooted or ends with <c>/</c>, when <c>AddCloudstrapProxy</c> was not called, or when another
+        /// configuration source declares a YARP route or cluster with the reserved id <c>Cloudstrap.HangfireDashboard</c>.
+        /// </para>
         /// </remarks>
         public static IHostApplicationBuilder AddCloudstrapHangfireDashboardProxy(
             this IHostApplicationBuilder builder,
             Action<HangfireDashboardProxyOptions>? configure = null)
         {
             ArgumentNullException.ThrowIfNull(builder);
+
+            if (builder.Services.Any(descriptor => descriptor.ServiceType == typeof(DashboardProxyRegistrationMarker)))
+            {
+                throw new InvalidOperationException(
+                    $"{nameof(AddCloudstrapHangfireDashboardProxy)} was already called on this host. Call it once; the"
+                    + $" dashboard route is configured through '{HangfireDashboardProxyOptions.SectionName}'.");
+            }
+
+            builder.Services.AddSingleton<DashboardProxyRegistrationMarker>();
 
             OptionsBuilder<HangfireDashboardProxyOptions> options = builder.Services.AddOptions<HangfireDashboardProxyOptions>()
                 .BindConfiguration(HangfireDashboardProxyOptions.SectionName);
@@ -66,12 +86,23 @@ namespace Cloudstrap.Hangfire.Proxy
                 options.Configure(configure);
             }
 
-            options.ValidateOnStart();
-
             HangfireDashboardProxyOptions settings = ReadSettings(builder.Configuration, configure);
             string section = builder.Configuration[$"{CloudstrapProxyOptions.SectionName}:{nameof(CloudstrapProxyOptions.ConfigurationSection)}"]
                 ?? _defaultProxySection;
-            builder.Configuration.AddInMemoryCollection(RouteKeys(section, settings));
+
+            options.ValidateOnStart();
+            builder.Services.AddSingleton<IValidateOptions<HangfireDashboardProxyOptions>, HangfireDashboardProxyOptionsValidator>();
+            builder.Services.AddSingleton<IValidateOptions<HangfireDashboardProxyOptions>, DashboardProxyShapeValidator>();
+            builder.Services.AddSingleton<IValidateOptions<HangfireDashboardProxyOptions>, DashboardProxyRegistrationValidator>();
+            builder.Services.AddSingleton<IValidateOptions<HangfireDashboardProxyOptions>>(
+                services => new ReservedDashboardIdValidator(services.GetRequiredService<IConfiguration>(), section));
+
+            builder.Configuration.Add(new DashboardRouteConfigurationSource(RouteKeys(section, settings)));
+
+            if (!string.IsNullOrWhiteSpace(settings.AuthorizationPolicy))
+            {
+                return builder;
+            }
 
             builder.Services.AddAuthorization(authorization => authorization.AddPolicy(DashboardId, policy =>
             {
@@ -86,20 +117,35 @@ namespace Cloudstrap.Hangfire.Proxy
         }
 
         /// <summary>
-        /// The route and cluster, in YARP's own configuration schema, under <paramref name="section"/>.
+        /// The route and cluster, in YARP's own configuration schema, under <paramref name="section"/>. A key whose
+        /// setting is invalid is left out (no route for an invalid path, no destination for an invalid address), so YARP
+        /// still loads when the routes are mapped and host startup fails on the options instead, naming the key to fix.
+        /// The cluster's token mode is always written, so the section exists.
         /// </summary>
         private static Dictionary<string, string?> RouteKeys(string section, HangfireDashboardProxyOptions settings)
         {
             string route = $"{section}:Routes:{DashboardId}";
             string cluster = $"{section}:Clusters:{DashboardId}";
-            return new Dictionary<string, string?>
+            Dictionary<string, string?> keys = new()
             {
-                [$"{route}:ClusterId"] = DashboardId,
-                [$"{route}:AuthorizationPolicy"] = DashboardId,
-                [$"{route}:Match:Path"] = $"{settings.Path}/{{**catch-all}}",
                 [$"{cluster}:Metadata:{ProxyMetadataKeys.TokenMode}"] = nameof(ProxyTokenMode.Client),
-                [$"{cluster}:Destinations:{DestinationName}:Address"] = settings.Destination?.ToString(),
             };
+
+            if (DashboardProxyShapeValidator.IsAbsolute(settings.Destination))
+            {
+                keys[$"{cluster}:Destinations:{DestinationName}:Address"] = settings.Destination!.ToString();
+            }
+
+            if (DashboardProxyShapeValidator.IsRootedPath(settings.Path))
+            {
+                keys[$"{route}:ClusterId"] = DashboardId;
+                keys[$"{route}:AuthorizationPolicy"] = string.IsNullOrWhiteSpace(settings.AuthorizationPolicy)
+                    ? DashboardId
+                    : settings.AuthorizationPolicy;
+                keys[$"{route}:Match:Path"] = $"{settings.Path}/{{**catch-all}}";
+            }
+
+            return keys;
         }
 
         /// <summary>
@@ -112,5 +158,30 @@ namespace Cloudstrap.Hangfire.Proxy
             configure?.Invoke(settings);
             return settings;
         }
+
+        /// <summary>
+        /// Marks the collection as already carrying the dashboard proxy registration, so a second call fails fast.
+        /// </summary>
+        private sealed class DashboardProxyRegistrationMarker;
+    }
+
+    /// <summary>
+    /// The configuration source holding the dashboard route and cluster keys, so the reserved-id check can tell the
+    /// package's own keys from a consumer's.
+    /// </summary>
+    /// <param name="keys">The route and cluster keys.</param>
+    internal sealed class DashboardRouteConfigurationSource(IDictionary<string, string?> keys) : IConfigurationSource
+    {
+        /// <inheritdoc/>
+        public IConfigurationProvider Build(IConfigurationBuilder builder)
+        {
+            return new DashboardRouteConfigurationProvider(new MemoryConfigurationSource { InitialData = keys });
+        }
+    }
+
+    /// <summary>The provider of <see cref="DashboardRouteConfigurationSource"/>.</summary>
+    /// <param name="source">The in-memory source holding the keys.</param>
+    internal sealed class DashboardRouteConfigurationProvider(MemoryConfigurationSource source) : MemoryConfigurationProvider(source)
+    {
     }
 }

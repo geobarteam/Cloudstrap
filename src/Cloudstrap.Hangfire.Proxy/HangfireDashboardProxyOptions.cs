@@ -1,5 +1,7 @@
 namespace Cloudstrap.Hangfire.Proxy
 {
+    using System.ComponentModel.DataAnnotations;
+
     /// <summary>
     /// Settings of the front door's dashboard route, bound from the <c>Cloudstrap:Hangfire:Proxy</c> configuration
     /// section.
@@ -14,7 +16,9 @@ namespace Cloudstrap.Hangfire.Proxy
         /// <summary>
         /// Gets or sets the absolute address of the dashboard host, for example <c>https://jobs.example.com/</c>.
         /// </summary>
-        /// <value>The dashboard host's base address. Required.</value>
+        /// <value>The dashboard host's base address. Required; a missing or relative address fails host startup.</value>
+        [Required(ErrorMessage = "'Cloudstrap:Hangfire:Proxy:Destination' is required — the absolute address of the"
+            + " dashboard host, for example 'https://jobs.example.com/'.")]
         public Uri? Destination
         {
             get; set;
@@ -25,8 +29,10 @@ namespace Cloudstrap.Hangfire.Proxy
         /// </summary>
         /// <value>
         /// A rooted path with no trailing slash. Defaults to <c>/hangfire</c>; it must equal the dashboard host's
-        /// <c>Cloudstrap:Hangfire:Dashboard:Path</c>.
+        /// <c>Cloudstrap:Hangfire:Dashboard:Path</c>. An empty, unrooted or slash-terminated path fails host startup.
         /// </value>
+        [Required(ErrorMessage = "'Cloudstrap:Hangfire:Proxy:Path' is required — a rooted path with no trailing '/',"
+            + " for example '/hangfire'.")]
         public string Path { get; set; } = "/hangfire";
 
         /// <summary>

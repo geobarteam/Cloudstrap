@@ -69,13 +69,20 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
         /// <param name="requiredRole">The value of <c>Cloudstrap:Hangfire:Proxy:RequiredRole</c>, if any.</param>
         /// <param name="configure">The code-level settings passed to <c>AddCloudstrapHangfireDashboardProxy</c>, if any.</param>
         /// <param name="settings">Extra front-door configuration (for example <c>Cloudstrap:Proxy:*</c>), if any.</param>
+        /// <param name="arrange">Extra registrations on the builder (for example a consumer policy), run before the proxy's.</param>
+        /// <param name="addProxy">
+        /// Whether the front door calls <c>AddCloudstrapProxy</c> and <c>MapCloudstrapProxy</c>; <see langword="false"/>
+        /// leaves the package's call alone.
+        /// </param>
         /// <returns>The running front door.</returns>
         public static async Task<FrontDoor> StartAsync(
             FrontDoorScheme scheme,
             Uri destination,
             string? requiredRole = null,
             Action<HangfireDashboardProxyOptions>? configure = null,
-            IDictionary<string, string?>? settings = null)
+            IDictionary<string, string?>? settings = null,
+            Action<WebApplicationBuilder>? arrange = null,
+            bool addProxy = true)
         {
             ArgumentNullException.ThrowIfNull(destination);
 
@@ -102,7 +109,12 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
             builder.Services.AddAuthorization();
             builder.Services.AddSingleton<IClientAccessTokenHandlerProvider, FakeClientTokenHandlerProvider>();
 
-            builder.AddCloudstrapProxy();
+            arrange?.Invoke(builder);
+            if (addProxy)
+            {
+                builder.AddCloudstrapProxy();
+            }
+
             builder.AddCloudstrapHangfireDashboardProxy(configure);
 
             WebApplication app = builder.Build();
@@ -110,7 +122,10 @@ namespace Cloudstrap.Hangfire.Proxy.Tests.Infrastructure
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapGet(_signInPath, SignInAsync);
-            app.MapCloudstrapProxy();
+            if (addProxy)
+            {
+                app.MapCloudstrapProxy();
+            }
 
             try
             {
