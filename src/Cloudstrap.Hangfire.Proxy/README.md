@@ -75,6 +75,18 @@ The application token comes from the token seam the proxy uses (`Cloudstrap.Auth
 request parameters for the dashboard cluster, if any, are the proxy's own key:
 `Cloudstrap:Proxy:Clusters:Cloudstrap.HangfireDashboard:TokenRequestParameters`.
 
+### Start failures
+
+A misconfigured front door fails start (or the second call fails), naming what to fix:
+
+| Misconfiguration | The failure names |
+|---|---|
+| `Destination` missing or relative | the key `Cloudstrap:Hangfire:Proxy:Destination` and the expected form (an absolute address) |
+| `Path` not rooted (`hangfire`) or ending with `/` (`/hangfire/`) | the key `Cloudstrap:Hangfire:Proxy:Path` and the expected form (rooted, no trailing `/`) |
+| A route or cluster of your own with the id `Cloudstrap.HangfireDashboard` | the reserved id |
+| `AddCloudstrapProxy` not called | the missing call |
+| `AddCloudstrapHangfireDashboardProxy` called twice | the method, at the second call |
+
 ## Dashboard host
 
 The dashboard host maps the dashboard with `Cloudstrap.Hangfire`, in the posture of a host reached through a proxy:
