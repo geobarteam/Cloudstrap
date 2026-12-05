@@ -41,7 +41,7 @@ Their specs `_specs/<N>-<Deliverable>.md` are history: written before the spec-d
 | 21 | Cookie consent | Cloudstrap.CookieConsent | 0 ✅ | ⬜ |
 | 22 | Analytics abstraction + Matomo | Cloudstrap.Analytics + Cloudstrap.Analytics.Matomo | 21 | ⬜ |
 | 23 | Google Analytics adapter | Cloudstrap.Analytics.GoogleAnalytics | 22 | ⬜ |
-| 24 | Localization setup | Cloudstrap.Localization | 1 ✅ | ⬜ |
+| 24 | Localization setup | Cloudstrap.Localization | 1 ✅ (the Draft spec needs none, Q-8) | 📝 |
 | 26 | Test identity provider package | `Cloudstrap.Testing.*` test-audience package | 10 ✅; preferably after 17 | ⬜ deferred, demand-driven |
 
 Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-Configuration\Nihdi-Core-Configuration\src\`.
@@ -92,7 +92,7 @@ Source paths are relative to the read-only reference repo `D:\source\Nihdi-Core-
 ### 24. Localization setup
 - **Goal**: one-call culture-negotiation defaults and a supported-cultures config section over stock ASP.NET Core localization.
 - **Source**: none — `Nihdi.AspNetCore.Localization` is internal; this is a thin new implementation. `Cloudstrap.Extensions` must not depend on it. The BlazorWasm culture-persistence helpers not ported with #13 may land here if call-site evidence justifies them.
-- **State**: spec `_specs/24-Localization/spec.md` written as a **Draft** on 2026-12-05 (unattended job `01M932DMMX5VX5HF5ND0W76VXG`: investigation of the reference repository + spec + one critic pass, no interview; written on the job branch, the spec branch `feature/localization` is created at approval). Open: the owner's answers to Q-1…Q-11 (Q-1…Q-4 security-relevant), then approval. The internal package's source is not in the reference repository (Q-10); nothing was built or run in that job.
+- **State**: spec `_specs/24-Localization/spec.md` written as a **Draft** on 2026-12-05 (unattended job `01M932DMMX5VX5HF5ND0W76VXG`: investigation of the reference repository + spec + one critic pass, no interview; written on the job branch, the spec branch `feature/localization` is created at approval). The internal package's source is not in the reference repository (Q-10, accepted); nothing was built or run. Continued on 2026-12-05 (unattended job `01M934S7ZP4G22Z15GJ2944HW9`, spec only): Q-1…Q-11 decided on the recommended answers by the owner's assistant on the owner's instruction (notes on Q-3 and Q-4 in the spec); the recalled framework facts F-1…F-10 are proved by tests in Slice 1's first step; a second critic pass ("not ready, 3 blocking") was worked in — the endpoint carries its own local-URL check, and the feature is now four slices (negotiation; start validation; the switch endpoint; the cookie settings). Still a **Draft**. Open: the owner's answers to Q-12 and Q-13 (neither changes the package's behavior; Q-13 is the critic's objection that the fact tests break testing rule R-2), then approval.
 
 ### 26. Test identity provider package (deferred)
 - **Goal**: a consumer tests their own app's Cloudstrap auth wiring against a hermetic in-process OpenID Connect server from one test-audience package.
