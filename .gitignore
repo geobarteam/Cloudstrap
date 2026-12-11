@@ -42,3 +42,6 @@ Thumbs.db
 # spec-driven kit: temporary kit checkout used by the setup, runner state
 .tmp-spec-driven-kit/
 .claude/spec-driven.state.json
+
+# job runner lock file while a job runs in the project
+.claude/zyggy.lock
