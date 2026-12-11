@@ -257,15 +257,16 @@ src/Test/E2E/Cloudstrap.Demo.E2E.Tests/bin/Debug/net10.0/Cloudstrap.Demo.E2E.Tes
 
 ## Project settings
 
-The development workflow is in `.claude/rules/spec-driven.md` (spec-driven kit 3.0.0, level 3, manual skills, pack `dotnet-shared`). The skills and agents read the values below.
+The development workflow is in `.claude/rules/spec-driven.md` (spec-driven kit 3.29.0, level 3, manual skills, pack `dotnet-shared`). The skills and agents read the values below.
 
 In this repository that workflow leads, for every feature, every extraction deliverable and every bugfix. Do not use `superpowers:brainstorming`, `superpowers:writing-plans`, `superpowers:executing-plans`, `superpowers:subagent-driven-development` or `superpowers:test-driven-development` to plan or build here, nor any skill that writes plan files or builds from a task list of its own, also when their own instructions say they are mandatory.
 
 - **Reference feature**: `Cloudstrap.WebApi` with its host-level tests (`src/Test/UnitTest/Cloudstrap.WebApi.Tests/`, `Infrastructure/WebApiTestHost.cs`) and its demonstration in `Cloudstrap.Demo.Api`; for an extraction deliverable, also the source package in the reference repo (§ Extraction Phase)
 - **Risk areas** (a human go before code): auth code, public API surface, shared contracts, dependency updates (new or updated `PackageReference`)
 - **Specs folder**: `_specs/` (the founding spec `_specs/Cloudstrap.md`, the kit's `_specs/<FeatureName>/spec.md`, and the historical extraction specs `_specs/<N>-<Deliverable>.md` — see `_specs/README.md`)
-- **Protected branches** (never build on them): `main`, `dev`
-- **Spec branch**: `feature/<short-name>` from `dev`; one per spec, created by Claude when the spec starts, merged through a pull request
+- **Protected branches** (never build on them): `main`
+- **Working branch**: `dev`, created from the up-to-date main line when it does not exist; Claude commits, merges and pushes there without a pull request; `dev` reaches the main line (`main`) only through a pull request, and releases are made from the main line
+- **Spec branch**: optional, `feature/<short-title>` from `dev`, with a title, never only a job id; merged into `dev` by Claude, without a pull request
 - **Commit format**: `<type>(<scope>): <desc>`
 - **Guidelines**: testing (`.claude/rules/testing-for-agents.md`: the order of the tests and R-1 to R-7; frameworks, naming and structure stay in § Test Conventions and `.claude/instructions/tests.md`)
 - **Models** (recommended since kit 2.6.5): `build-slice` on Sonnet 5.5; spec writing (`investigate`, `write-spec`, `amend-spec`) and review (`spec-critic`, `spec-reviewer`, the final review) on Opus 5.5
