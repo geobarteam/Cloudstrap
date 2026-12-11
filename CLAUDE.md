@@ -269,7 +269,7 @@ In this repository that workflow leads, for every feature, every extraction deli
 - **Spec branch**: optional, `feature/<short-title>` from `dev`, with a title, never only a job id; merged into `dev` by Claude, without a pull request
 - **Commit format**: `<type>(<scope>): <desc>`
 - **Guidelines**: testing (`.claude/rules/testing-for-agents.md`: the order of the tests and R-1 to R-7; frameworks, naming and structure stay in § Test Conventions and `.claude/instructions/tests.md`)
-- **Models** (recommended since kit 2.6.5): `build-slice` on Sonnet 5.5; spec writing (`investigate`, `write-spec`, `amend-spec`) and review (`spec-critic`, `spec-reviewer`, the final review) on Opus 5.5
+- **Models** (recommended since kit 2.6.5): `build-slice` on Opus 5.5 at low effort, set by `model: claude-opus-5-5` and `effort: low` in its frontmatter (since kit 3.27.2; Sonnet 5.5 before); spec writing (`investigate`, `write-spec`, `amend-spec`) and review (`spec-critic`, `spec-reviewer`, the final review) on Opus 5.5
 
 ### Test levels
 
